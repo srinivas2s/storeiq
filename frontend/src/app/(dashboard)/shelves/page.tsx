@@ -1,0 +1,121 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import { Lock, Unlock, Zap, Activity, Loader2 } from "lucide-react";
+
+export default function ShelvesPage() {
+  const [shelves, setShelves] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchShelves = async () => {
+    try {
+      const res = await fetch('/api/shelves');
+      const data = await res.json();
+      setShelves(data);
+    } catch (error) {
+      console.error("Error fetching shelves:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchShelves();
+    const interval = setInterval(fetchShelves, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const toggleLock = async (id: string) => {
+    try {
+      await fetch(`/api/shelves/${id}/toggle-lock`, { method: 'POST' });
+      fetchShelves();
+    } catch (error) {
+      console.error("Error toggling lock:", error);
+    }
+  };
+
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-end mb-8">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight mb-1">Smart Shelf Monitor</h1>
+          <p className="text-white/60">Live telemetry from ESP32-powered IoT shelves.</p>
+        </div>
+        <div className="flex gap-4">
+          <div className="flex items-center gap-2 text-sm text-white/60">
+            <span className="w-3 h-3 rounded-full bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]"></span> Active
+          </div>
+          <div className="flex items-center gap-2 text-sm text-white/60">
+            <span className="w-3 h-3 rounded-full bg-yellow-500 shadow-[0_0_10px_rgba(234,179,8,0.5)]"></span> Low
+          </div>
+          <div className="flex items-center gap-2 text-sm text-white/60">
+            <span className="w-3 h-3 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]"></span> Empty/Error
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {loading && shelves.length === 0 ? (
+          <div className="col-span-full flex justify-center py-12">
+            <Loader2 className="w-8 h-8 text-white/40 animate-spin" />
+          </div>
+        ) : shelves.map((shelf, i) => (
+          <motion.div
+            key={shelf.id}
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: i * 0.05 }}
+            className="p-5 rounded-2xl bg-white/[0.02] border border-white/10 relative overflow-hidden group"
+          >
+            {/* LED Indicator Background Glow */}
+            <div className={`absolute top-0 right-0 w-32 h-32 blur-3xl opacity-20 transition-colors ${
+              shelf.status === 'active' ? 'bg-green-500' :
+              shelf.status === 'warning' ? 'bg-yellow-500' : 'bg-red-500'
+            }`} />
+
+            <div className="flex justify-between items-start mb-6">
+              <div className="text-xl font-bold font-mono tracking-tight z-10">{shelf.id}</div>
+              <button 
+                onClick={() => toggleLock(shelf.id)}
+                className={`z-10 p-2 rounded-full border ${
+                shelf.locked ? 'bg-white/5 border-white/10 text-white/40 hover:text-white' : 'bg-red-500/20 border-red-500/50 text-red-400'
+              } transition-colors`} title={shelf.locked ? "Unlock Servo" : "Lock Servo"}>
+                {shelf.locked ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
+              </button>
+            </div>
+
+            <div className="space-y-4 z-10 relative">
+              <div>
+                <div className="flex justify-between text-xs font-medium text-white/60 mb-2">
+                  <span>Capacity</span>
+                  <span>{shelf.stockLevel}%</span>
+                </div>
+                <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                  <motion.div 
+                    initial={{ width: 0 }}
+                    animate={{ width: `${shelf.stockLevel}%` }}
+                    className={`h-full rounded-full ${
+                      shelf.status === 'active' ? 'bg-green-500' :
+                      shelf.status === 'warning' ? 'bg-yellow-500' : 'bg-red-500'
+                    }`}
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-between items-center pt-2 border-t border-white/10">
+                <div className="flex items-center gap-1.5 text-xs text-white/40">
+                  <Activity className="w-3 h-3" /> {shelf.lastPing}
+                </div>
+                <div className="text-xs font-medium text-white/40 flex items-center gap-1">
+                  <Zap className="w-3 h-3" /> 3.3V
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
