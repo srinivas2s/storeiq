@@ -14,17 +14,19 @@ client.on('connect', () => {
   console.log('Simulator connected to MQTT broker!');
   
   setInterval(() => {
-    // Generate simulated environmental data
+    const statusChoices = ['ACTIVE', 'ACTIVE', 'ACTIVE', 'EXPIRING', 'EMPTY'];
+    const randStatus = () => statusChoices[Math.floor(Math.random() * statusChoices.length)];
+
     const payload = {
       temp_s1: +(20 + Math.random() * 10).toFixed(1),
-      hum_s1: +(40 + Math.random() * 20).toFixed(1),
+      hum_s1:  +(40 + Math.random() * 20).toFixed(1),
       temp_s2: +(20 + Math.random() * 10).toFixed(1),
-      hum_s2: +(40 + Math.random() * 20).toFixed(1),
+      hum_s2:  +(40 + Math.random() * 20).toFixed(1),
       water_s1: Math.random() > 0.95 ? 1 : 0, // 5% chance of water leak
       water_s2: Math.random() > 0.95 ? 1 : 0,
-      flame: Math.random() > 0.98 ? 1 : 0, // 2% chance of fire
-      shelf1: Math.random() > 0.7 ? (Math.random() > 0.5 ? 'RESERVED' : 'EXCESS') : 'ACTIVE',
-      shelf2: Math.random() > 0.7 ? (Math.random() > 0.5 ? 'RESERVED' : 'EXCESS') : 'ACTIVE'
+      flame: Math.random() > 0.98 ? 1 : 0,     // 2% chance of fire
+      shelf1: randStatus(),
+      shelf2: randStatus(),
     };
     
     // The ESP32 code uses a single inventory/system topic

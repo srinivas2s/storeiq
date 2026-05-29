@@ -45,13 +45,13 @@ export default function ShelvesPage() {
         </div>
         <div className="flex gap-4">
           <div className="flex items-center gap-2 text-sm text-white/60">
-            <span className="w-3 h-3 rounded-full bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]"></span> {"Active"}
+            <span className="w-3 h-3 rounded-full bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]"></span> {"Active — Pick Stock"}
           </div>
           <div className="flex items-center gap-2 text-sm text-white/60">
-            <span className="w-3 h-3 rounded-full bg-yellow-500 shadow-[0_0_10px_rgba(234,179,8,0.5)]"></span> {"Low"}
+            <span className="w-3 h-3 rounded-full bg-yellow-500 shadow-[0_0_10px_rgba(234,179,8,0.5)]"></span> {"Expiring — Shift ASAP"}
           </div>
           <div className="flex items-center gap-2 text-sm text-white/60">
-            <span className="w-3 h-3 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]"></span> {"Empty/Error"}
+            <span className="w-3 h-3 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]"></span> {"Empty — Do Not Pick"}
           </div>
         </div>
       </div>
@@ -71,12 +71,24 @@ export default function ShelvesPage() {
           >
             {/* LED Indicator Background Glow */}
             <div className={`absolute top-0 right-0 w-32 h-32 blur-3xl opacity-20 transition-colors ${
-              shelf.status === 'active' ? 'bg-green-500' :
-              shelf.status === 'warning' ? 'bg-yellow-500' : 'bg-red-500'
+              shelf.status === 'ACTIVE' ? 'bg-green-500' :
+              shelf.status === 'EXPIRING' ? 'bg-yellow-500' : 'bg-red-500'
             }`} />
 
-            <div className="flex justify-between items-start mb-6">
-              <div className="text-xl font-bold font-mono tracking-tight z-10">{shelf.id}</div>
+            <div className="flex justify-between items-start mb-4">
+              <div>
+                <div className="text-xl font-bold font-mono tracking-tight z-10">{shelf.id}</div>
+                {/* Status Badge */}
+                <span className={`inline-block mt-1.5 text-xs font-bold px-2.5 py-1 rounded-full ${
+                  shelf.status === 'ACTIVE'   ? 'bg-green-500/15 text-green-400 border border-green-500/30' :
+                  shelf.status === 'EXPIRING' ? 'bg-yellow-500/15 text-yellow-400 border border-yellow-500/30' :
+                  'bg-red-500/15 text-red-400 border border-red-500/30'
+                }`}>
+                  {shelf.status === 'ACTIVE'   ? '🟢 Pick Stock' :
+                   shelf.status === 'EXPIRING' ? '🟡 Shift ASAP' :
+                   '🔴 Do Not Pick'}
+                </span>
+              </div>
               <button 
                 onClick={() => toggleLock(shelf.id)}
                 className={`z-10 p-2 rounded-full border ${
@@ -101,10 +113,10 @@ export default function ShelvesPage() {
               <div className="flex justify-between items-center pt-2 border-t border-white/10">
                 <div className="flex items-center gap-2">
                   <span className={`text-xs font-bold px-2 py-0.5 rounded-sm ${shelf.water_leak ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'}`}>
-                    {shelf.water_leak ? 'Water Detected' : 'No Water'}
+                    {shelf.water_leak ? '💧 Water Detected' : 'No Water'}
                   </span>
                   <span className={`text-xs font-bold px-2 py-0.5 rounded-sm ${shelf.flame_alert ? 'bg-red-500/20 text-red-400 animate-pulse' : 'bg-green-500/20 text-green-400'}`}>
-                    {shelf.flame_alert ? 'FIRE ALERT' : 'No Flame'}
+                    {shelf.flame_alert ? '🔥 FIRE ALERT' : 'No Flame'}
                   </span>
                 </div>
                 <div className="text-[10px] text-white/40 flex items-center gap-1">

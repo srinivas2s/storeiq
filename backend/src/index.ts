@@ -50,45 +50,46 @@ if (process.env.MQTT_BROKER_URL) {
         return;
       }
 
-      // Prepare Shelf 1 Data
-      await supabase.from('shelves').upsert({
-        id: 'Shelf 1',
-        status: data.shelf1,
-        temperature: data.temp_s1,
-        humidity: data.hum_s1,
-        water_leak: data.water_s1 === 1,
-        flame_alert: data.flame === 1,
-        last_ping: new Date().toISOString(),
-      });
+      // ── Dynamically detect number of shelves from payload keys ───────────────
+      // The ESP32 sends keys like temp_s1, hum_s1, temp_s2, hum_s2, etc.
+      // We scan for all shelf indices (1, 2, 3...) present in the payload.
+      const shelfIndices: number[] = [];
+      for (const key of Object.keys(data)) {
+        const match = key.match(/^temp_s(\d+)$/);
+        if (match) shelfIndices.push(parseInt(match[1], 10));
+      }
+      shelfIndices.sort((a, b) => a - b);
 
-      // Prepare Shelf 2 Data
-      await supabase.from('shelves').upsert({
-        id: 'Shelf 2',
-        status: data.shelf2,
-        temperature: data.temp_s2,
-        humidity: data.hum_s2,
-        water_leak: data.water_s2 === 1,
-        flame_alert: data.flame === 1,
-        last_ping: new Date().toISOString(),
-      });
+      console.log(`📦 Detected ${shelfIndices.length} shelf(ves) in MQTT payload:`, shelfIndices);
 
-      // ── Log every reading into sensor_logs for historical averages ────────
-      await supabase.from('sensor_logs').insert([
-        {
-          shelf_id: 'Shelf 1',
-          temperature: data.temp_s1,
-          humidity: data.hum_s1,
-          water_leak: data.water_s1 === 1,
-          flame_alert: data.flame === 1,
-        },
-        {
-          shelf_id: 'Shelf 2',
-          temperature: data.temp_s2,
-          humidity: data.hum_s2,
-          water_leak: data.water_s2 === 1,
-          flame_alert: data.flame === 1,
-        },
-      ]);
+      // ── Upsert live shelf status + insert sensor_log for each shelf ──────────
+      const sensorLogRows: object[] = [];
+
+      for (const idx of shelfIndices) {
+        const shelfId = `Shelf ${idx}`;
+        const temperature = data[`temp_s${idx}`] ?? null;
+        const humidity    = data[`hum_s${idx}`]  ?? null;
+        const waterLeak   = data[`water_s${idx}`] === 1;
+        const flameAlert  = data.flame === 1;
+        const status      = data[`shelf${idx}`]  ?? 'UNKNOWN';
+
+        await supabase.from('shelves').upsert({
+          id: shelfId,
+          status,
+          temperature,
+          humidity,
+          water_leak: waterLeak,
+          flame_alert: flameAlert,
+          last_ping: new Date().toISOString(),
+        });
+
+        sensorLogRows.push({ shelf_id: shelfId, temperature, humidity, water_leak: waterLeak, flame_alert: flameAlert });
+      }
+
+      // ── Bulk insert all sensor_log rows in one call ─────────────────────────
+      if (sensorLogRows.length > 0) {
+        await supabase.from('sensor_logs').insert(sensorLogRows);
+      }
 
       // Log critical alerts to Activity Feed
       if (data.flame === 1) {
@@ -101,16 +102,19 @@ if (process.env.MQTT_BROKER_URL) {
       if (data.water_s1 === 1) {
         await supabase.from('activity_feed').insert({
           action: 'WATER ALERT',
-          detail: 'Water leak detected near Shelf 1',
+          detail: `Water leak detected near Shelf ${shelfIndices[0]}`,
           type: 'alert',
         });
       }
-      if (data.water_s2 === 1) {
-        await supabase.from('activity_feed').insert({
-          action: 'WATER ALERT',
-          detail: 'Water leak detected near Shelf 2',
-          type: 'alert',
-        });
+      // ── Dynamic water alerts for all shelves ────────────────────────────────
+      for (const idx of shelfIndices) {
+        if (data[`water_s${idx}`] === 1) {
+          await supabase.from('activity_feed').insert({
+            action: 'WATER ALERT',
+            detail: `Water leak detected near Shelf ${idx}`,
+            type: 'alert',
+          });
+        }
       }
 
     } catch (err) {

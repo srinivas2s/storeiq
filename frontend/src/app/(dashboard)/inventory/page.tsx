@@ -6,9 +6,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Search, Plus, Filter, MoreVertical, QrCode, X, Download, Printer, Trash2 } from "lucide-react";
 
 // ─── QR Code SVG Generator (no external library needed) ───────────────────────
-function generateQRDataURL(text: string): string {
+function generateQRDataURL(text: string, forPrint = false): string {
   // We'll use a public API for QR code generation
-  return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(text)}&bgcolor=18,18,18&color=255,255,255&format=png`;
+  // For printing, we want white background and black QR to save ink and print correctly.
+  const bgcolor = forPrint ? "255,255,255" : "18,18,18";
+  const color = forPrint ? "0,0,0" : "255,255,255";
+  return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(text)}&bgcolor=${bgcolor}&color=${color}&format=png`;
 }
 
 // ─── Add Item Modal ────────────────────────────────────────────────────────────
@@ -68,8 +71,8 @@ function AddItemModal({ onClose }: { onClose: () => void }) {
                 className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-white/30"
               >
                 <option value="ACTIVE">ACTIVE</option>
-                <option value="RESERVED">RESERVED</option>
-                <option value="EXCESS">EXCESS</option>
+                <option value="EXPIRING">EXPIRING</option>
+                <option value="EMPTY">EMPTY</option>
               </select>
             </div>
             <div className="flex gap-3 pt-2">
@@ -97,20 +100,68 @@ function AddItemModal({ onClose }: { onClose: () => void }) {
 
 // ─── QR Code Modal ─────────────────────────────────────────────────────────────
 function QRModal({ item, onClose }: { item: any; onClose: () => void }) {
-  const qrUrl = generateQRDataURL(`FusionX|${item.id}|Status:${item.status}|Temp:${item.temperature}C`);
+  const qrUrl = generateQRDataURL(`StoreIQ|${item.id}|Status:${item.status}|Temp:${item.temperature}C`);
 
   const handlePrint = () => {
+    const printText = `StoreIQ|${item.id}|Status:${item.status}|Temp:${item.temperature}C`;
+    const printQrUrl = generateQRDataURL(printText, true);
     const printWindow = window.open("", "_blank");
     if (!printWindow) return;
+    
     printWindow.document.write(`
-      <html><body style="display:flex;flex-direction:column;align-items:center;font-family:monospace;background:#000;color:#fff;padding:40px">
-        <h2>${item.id} — QR Code</h2>
-        <img src="${qrUrl}" style="width:200px;height:200px;" />
-        <p>Status: ${item.status} | Temp: ${item.temperature}°C | Humidity: ${item.humidity}%</p>
-      </body></html>
+      <html>
+        <head>
+          <title>${item.id} — QR Code</title>
+          <style>
+            body {
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              min-height: 100vh;
+              font-family: monospace;
+              background-color: #ffffff !important;
+              color: #000000 !important;
+              margin: 0;
+              padding: 20px;
+              text-align: center;
+            }
+            .container {
+              border: 2px dashed #000000;
+              padding: 30px;
+              border-radius: 12px;
+              background-color: #ffffff;
+              display: inline-block;
+            }
+            h2 {
+              margin: 0 0 15px 0;
+              font-size: 20px;
+              letter-spacing: 1px;
+            }
+            img {
+              width: 200px;
+              height: 200px;
+              display: block;
+              margin: 0 auto 15px auto;
+            }
+            p {
+              margin: 5px 0 0 0;
+              font-size: 13px;
+              font-weight: bold;
+              color: #000000;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="container">
+            <h2>${item.id} — QR Code</h2>
+            <img src="${printQrUrl}" onload="window.print();window.close();" />
+            <p>Status: ${item.status} | Temp: ${item.temperature}°C | Humidity: ${item.humidity}%</p>
+          </div>
+        </body>
+      </html>
     `);
     printWindow.document.close();
-    printWindow.print();
   };
 
   return (
@@ -237,7 +288,7 @@ export default function InventoryPage() {
     URL.revokeObjectURL(url);
   };
 
-  const statuses = ["ALL", "ACTIVE", "RESERVED", "EXCESS"];
+  const statuses = ["ALL", "ACTIVE", "EXPIRING", "EMPTY"];
 
   return (
     <>
@@ -349,12 +400,15 @@ export default function InventoryPage() {
                     <td className="px-6 py-4 font-mono text-xs font-bold">{item.id}</td>
                     <td className="px-6 py-4">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                        item.status === 'ACTIVE' ? 'bg-green-500/10 text-green-400' :
-                        item.status === 'RESERVED' ? 'bg-blue-500/10 text-blue-400' :
-                        item.status === 'EXCESS' ? 'bg-yellow-500/10 text-yellow-400' :
+                        item.status === 'ACTIVE'   ? 'bg-green-500/10 text-green-400' :
+                        item.status === 'EXPIRING' ? 'bg-yellow-500/10 text-yellow-400' :
+                        item.status === 'EMPTY'    ? 'bg-red-500/10 text-red-400' :
                         'bg-red-500/10 text-red-400'
                       }`}>
-                        {item.status || 'UNKNOWN'}
+                        {item.status === 'ACTIVE'   ? '🟢 Active — Pick Now' :
+                         item.status === 'EXPIRING' ? '🟡 Expiring — Shift ASAP' :
+                         item.status === 'EMPTY'    ? '🔴 Empty — Do Not Pick' :
+                         item.status || 'UNKNOWN'}
                       </span>
                     </td>
                     <td className="px-6 py-4 font-mono text-xs text-white/80">{item.temperature}°C / {item.humidity}%</td>
