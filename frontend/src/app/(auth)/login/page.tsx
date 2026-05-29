@@ -41,7 +41,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-black text-white flex flex-col justify-center items-center p-4">
       <Link href="/" className="absolute top-8 left-8 font-bold text-xl tracking-tight text-white/80 hover:text-white transition-colors">
-        {"AURA."}
+        {"StoreIQ."}
       </Link>
       
       <motion.div 

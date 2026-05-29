@@ -5,8 +5,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "Aura - Smart Warehouse Analytics",
-  description: "Enterprise-grade warehouse inventory management platform integrated with IoT hardware.",
+  title: "StoreIQ",
+  description: "Smart Invenntory Management System",
 };
 
 export default function RootLayout({

@@ -34,11 +34,11 @@ export default function DashboardLayout({
       {/* Sidebar */}
       <aside className="w-64 border-r border-white/10 flex flex-col h-screen sticky top-0 bg-black z-20">
         <div className="h-16 flex items-center px-6 border-b border-white/10">
-          <Link href="/" className="font-bold text-xl tracking-tight">AURA.</Link>
+          <Link href="/" className="font-bold text-xl tracking-tight">{"StoreIQ."}</Link>
         </div>
         
         <div className="flex-1 py-6 px-4 space-y-1 overflow-y-auto">
-          <div className="text-xs font-semibold text-white/40 uppercase tracking-wider mb-4 px-2">Menu</div>
+          <div className="text-xs font-semibold text-white/40 uppercase tracking-wider mb-4 px-2">{"Menu"}</div>
           {sidebarLinks.map((link) => {
             const isActive = pathname === link.href;
             const Icon = link.icon;
@@ -108,12 +108,12 @@ export default function DashboardLayout({
                     className="absolute right-0 mt-2 w-80 bg-zinc-900 border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50"
                   >
                     <div className="p-4 border-b border-white/10 flex justify-between items-center">
-                      <h3 className="font-semibold text-sm">Notifications</h3>
-                      <button onClick={() => setShowNotifications(false)} className="text-xs text-white/40 hover:text-white">Close</button>
+                      <h3 className="font-semibold text-sm">{"Notifications"}</h3>
+                      <button onClick={() => setShowNotifications(false)} className="text-xs text-white/40 hover:text-white">{"Close"}</button>
                     </div>
                     <div className="max-h-64 overflow-y-auto p-2">
                       <div className="p-3 text-sm text-white/60 text-center">
-                        All caught up! No critical alerts.
+                        {"All caught up! No critical alerts."}
                       </div>
                     </div>
                   </motion.div>
@@ -122,7 +122,7 @@ export default function DashboardLayout({
             </div>
             
             <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-white/20 to-white/5 border border-white/10 flex items-center justify-center text-sm font-medium">
-              JD
+              {"JD"}
             </div>
           </div>
         </header>

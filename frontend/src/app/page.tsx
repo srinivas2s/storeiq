@@ -25,13 +25,13 @@ export default function LandingPage() {
       {/* Navigation */}
       <nav className="fixed top-0 w-full z-50 glass border-b border-white/10">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="font-bold text-xl tracking-tight">AURA.</div>
+          <div className="font-bold text-xl tracking-tight">{"StoreIQ."}</div>
           <div className="flex gap-4">
             <Link href="/login" className="px-4 py-2 text-sm font-medium hover:text-white/80 transition-colors">
-              Log in
+              {"Log in"}
             </Link>
             <Link href="/dashboard" className="px-4 py-2 text-sm font-medium bg-white text-black rounded-full hover:bg-white/90 transition-colors">
-              Dashboard
+              {"Dashboard"}
             </Link>
           </div>
         </div>
@@ -48,26 +48,26 @@ export default function LandingPage() {
           >
             <motion.div variants={fadeIn} className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 text-sm">
               <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-              Live MQTT Sync Active
+              {"Live MQTT Sync Active"}
             </motion.div>
             
             <motion.h1 variants={fadeIn} className="text-5xl md:text-7xl font-bold tracking-tighter leading-tight">
-              Warehouse Intelligence, <br className="hidden md:block" />
+              {"Warehouse Intelligence, "} <br className="hidden md:block" />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-white/50">
-                Perfected.
+                {"Perfected."}
               </span>
             </motion.h1>
             
             <motion.p variants={fadeIn} className="text-lg text-white/60 max-w-xl leading-relaxed">
-              Enterprise-grade inventory management powered by real-time IoT, smart shelves, and predictive analytics. The future of logistics is here.
+              {"Enterprise-grade inventory management powered by real-time IoT, smart shelves, and predictive analytics. The future of logistics is here."}
             </motion.p>
             
             <motion.div variants={fadeIn} className="flex flex-col sm:flex-row gap-4 pt-4">
               <Link href="/dashboard" className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white text-black rounded-full font-medium hover:bg-white/90 transition-all hover:scale-105">
-                Explore Dashboard <ArrowRight className="w-4 h-4" />
+                {"Explore Dashboard "} <ArrowRight className="w-4 h-4" />
               </Link>
               <Link href="#features" className="inline-flex items-center justify-center px-6 py-3 border border-white/20 rounded-full font-medium hover:bg-white/10 transition-colors">
-                View Features
+                {"View Features"}
               </Link>
             </motion.div>
           </motion.div>
@@ -101,8 +101,8 @@ export default function LandingPage() {
       <section id="features" className="py-32 px-6">
         <div className="max-w-7xl mx-auto">
           <div className="mb-16">
-            <h2 className="text-3xl font-bold mb-4 tracking-tight">Precision at every level.</h2>
-            <p className="text-white/60 max-w-xl">A completely re-engineered approach to warehouse management, designed for maximum efficiency and zero stockouts.</p>
+            <h2 className="text-3xl font-bold mb-4 tracking-tight">{"Precision at every level."}</h2>
+            <p className="text-white/60 max-w-xl">{"A completely re-engineered approach to warehouse management, designed for maximum efficiency and zero stockouts."}</p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -142,7 +142,7 @@ export default function LandingPage() {
       
       {/* Footer */}
       <footer className="py-8 border-t border-white/10 text-center text-sm text-white/40">
-        <p>&copy; {new Date().getFullYear()} AURA Warehouse Management. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} StoreIQ. All rights reserved.</p>
       </footer>
     </div>
   );
