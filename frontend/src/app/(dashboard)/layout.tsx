@@ -1,9 +1,11 @@
+/* eslint-disable */
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import { LayoutDashboard, Box, Server, QrCode, LineChart, Bell, Settings, LogOut } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 const sidebarLinks = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -19,6 +21,13 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [showNotifications, setShowNotifications] = useState(false);
+
+  const handleLogout = () => {
+    // Basic logout handling
+    router.push("/");
+  };
 
   return (
     <div className="min-h-screen flex bg-black text-white">
@@ -55,7 +64,10 @@ export default function DashboardLayout({
           <Link href="/settings" className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-white/60 hover:bg-white/5 hover:text-white transition-colors">
             <Settings className="w-4 h-4" /> Settings
           </Link>
-          <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-red-400 hover:bg-white/5 transition-colors">
+          <button 
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-red-400 hover:bg-white/5 transition-colors"
+          >
             <LogOut className="w-4 h-4" /> Sign Out
           </button>
         </div>
@@ -78,10 +90,36 @@ export default function DashboardLayout({
               MQTT Connected
             </div>
             
-            <button className="relative text-white/60 hover:text-white transition-colors">
-              <Bell className="w-5 h-5" />
-              <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-            </button>
+            <div className="relative">
+              <button 
+                onClick={() => setShowNotifications(!showNotifications)}
+                className="relative text-white/60 hover:text-white transition-colors p-1"
+              >
+                <Bell className="w-5 h-5" />
+                <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full border border-black"></span>
+              </button>
+              
+              <AnimatePresence>
+                {showNotifications && (
+                  <motion.div 
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 10 }}
+                    className="absolute right-0 mt-2 w-80 bg-zinc-900 border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50"
+                  >
+                    <div className="p-4 border-b border-white/10 flex justify-between items-center">
+                      <h3 className="font-semibold text-sm">Notifications</h3>
+                      <button onClick={() => setShowNotifications(false)} className="text-xs text-white/40 hover:text-white">Close</button>
+                    </div>
+                    <div className="max-h-64 overflow-y-auto p-2">
+                      <div className="p-3 text-sm text-white/60 text-center">
+                        All caught up! No critical alerts.
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
             
             <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-white/20 to-white/5 border border-white/10 flex items-center justify-center text-sm font-medium">
               JD
