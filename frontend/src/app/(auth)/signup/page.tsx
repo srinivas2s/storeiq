@@ -39,8 +39,10 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col justify-center items-center p-4">
-      <Link href="/" className="absolute top-8 left-8 font-bold text-xl tracking-tight text-white/80 hover:text-white transition-colors">
+    <div className="min-h-screen bg-black text-white flex flex-col justify-center items-center p-4 relative">
+      <div className="absolute inset-0 bg-grid pointer-events-none [mask-image:radial-gradient(ellipse_at_center,black,transparent_80%)]"></div>
+      
+      <Link href="/" className="absolute top-8 left-8 font-bold text-xl tracking-tight text-white/80 hover:text-white transition-colors z-10">
         {"StoreIQ."}
       </Link>
       
@@ -48,7 +50,7 @@ export default function SignupPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-md p-8 glass rounded-2xl"
+        className="w-full max-w-md p-8 glass-card z-10"
       >
         <div className="text-center mb-8">
           <h1 className="text-2xl font-semibold tracking-tight mb-2">{"Create an account"}</h1>

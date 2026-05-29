@@ -30,7 +30,8 @@ export default function DashboardLayout({
   };
 
   return (
-    <div className="min-h-screen flex bg-black text-white">
+    <div className="min-h-screen flex bg-black text-white relative">
+      <div className="absolute inset-0 bg-grid pointer-events-none [mask-image:radial-gradient(ellipse_at_center,black,transparent_100%)]"></div>
       {/* Sidebar */}
       <aside className="w-64 border-r border-white/10 flex flex-col h-screen sticky top-0 bg-black z-20">
         <div className="h-16 flex items-center px-6 border-b border-white/10">

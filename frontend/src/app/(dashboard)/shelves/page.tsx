@@ -40,18 +40,18 @@ export default function ShelvesPage() {
     <div className="space-y-6">
       <div className="flex justify-between items-end mb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight mb-1">Smart Shelf Monitor</h1>
-          <p className="text-white/60">Live telemetry from ESP32-powered IoT shelves.</p>
+          <h1 className="text-3xl font-bold tracking-tight mb-1">{"Smart Shelf Monitor"}</h1>
+          <p className="text-white/60">{"Live telemetry from ESP32-powered IoT shelves."}</p>
         </div>
         <div className="flex gap-4">
           <div className="flex items-center gap-2 text-sm text-white/60">
-            <span className="w-3 h-3 rounded-full bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]"></span> Active
+            <span className="w-3 h-3 rounded-full bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]"></span> {"Active"}
           </div>
           <div className="flex items-center gap-2 text-sm text-white/60">
-            <span className="w-3 h-3 rounded-full bg-yellow-500 shadow-[0_0_10px_rgba(234,179,8,0.5)]"></span> Low
+            <span className="w-3 h-3 rounded-full bg-yellow-500 shadow-[0_0_10px_rgba(234,179,8,0.5)]"></span> {"Low"}
           </div>
           <div className="flex items-center gap-2 text-sm text-white/60">
-            <span className="w-3 h-3 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]"></span> Empty/Error
+            <span className="w-3 h-3 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]"></span> {"Empty/Error"}
           </div>
         </div>
       </div>
@@ -67,7 +67,7 @@ export default function ShelvesPage() {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: i * 0.05 }}
-            className="p-5 rounded-2xl bg-white/[0.02] border border-white/10 relative overflow-hidden group"
+            className="p-5 glass-card group"
           >
             {/* LED Indicator Background Glow */}
             <div className={`absolute top-0 right-0 w-32 h-32 blur-3xl opacity-20 transition-colors ${
@@ -89,11 +89,11 @@ export default function ShelvesPage() {
             <div className="space-y-4 z-10 relative">
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-3 bg-white/5 rounded-xl border border-white/10">
-                  <div className="text-xs text-white/40 mb-1">Temperature</div>
+                  <div className="text-xs text-white/40 mb-1">{"Temperature"}</div>
                   <div className="text-lg font-bold">{shelf.temperature}°C</div>
                 </div>
                 <div className="p-3 bg-white/5 rounded-xl border border-white/10">
-                  <div className="text-xs text-white/40 mb-1">Humidity</div>
+                  <div className="text-xs text-white/40 mb-1">{"Humidity"}</div>
                   <div className="text-lg font-bold">{shelf.humidity}%</div>
                 </div>
               </div>

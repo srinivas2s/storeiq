@@ -72,6 +72,24 @@ if (process.env.MQTT_BROKER_URL) {
         last_ping: new Date().toISOString(),
       });
 
+      // ── Log every reading into sensor_logs for historical averages ────────
+      await supabase.from('sensor_logs').insert([
+        {
+          shelf_id: 'Shelf 1',
+          temperature: data.temp_s1,
+          humidity: data.hum_s1,
+          water_leak: data.water_s1 === 1,
+          flame_alert: data.flame === 1,
+        },
+        {
+          shelf_id: 'Shelf 2',
+          temperature: data.temp_s2,
+          humidity: data.hum_s2,
+          water_leak: data.water_s2 === 1,
+          flame_alert: data.flame === 1,
+        },
+      ]);
+
       // Log critical alerts to Activity Feed
       if (data.flame === 1) {
         await supabase.from('activity_feed').insert({
@@ -157,6 +175,37 @@ app.get('/api/dashboard', async (req: Request, res: Response): Promise<any> => {
   ];
 
   res.json({ stats, activityFeed: activityFeed || [] });
+});
+
+// Get 24h average sensor readings grouped by shelf
+app.get('/api/sensor-logs/averages', async (req: Request, res: Response): Promise<any> => {
+  if (!supabase) return res.status(500).json({ error: 'Supabase not configured' });
+
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+  const { data, error } = await supabase
+    .from('sensor_logs')
+    .select('shelf_id, temperature, humidity')
+    .gte('recorded_at', since);
+
+  if (error) return res.status(500).json({ error: error.message });
+
+  // Group and compute averages in JS
+  const grouped: Record<string, { temps: number[], hums: number[] }> = {};
+  for (const row of data || []) {
+    if (!grouped[row.shelf_id]) grouped[row.shelf_id] = { temps: [], hums: [] };
+    if (row.temperature != null) grouped[row.shelf_id].temps.push(Number(row.temperature));
+    if (row.humidity != null) grouped[row.shelf_id].hums.push(Number(row.humidity));
+  }
+
+  const averages = Object.entries(grouped).map(([shelf_id, { temps, hums }]) => ({
+    shelf_id,
+    avg_temperature: temps.length ? +(temps.reduce((a, b) => a + b, 0) / temps.length).toFixed(1) : null,
+    avg_humidity: hums.length ? +(hums.reduce((a, b) => a + b, 0) / hums.length).toFixed(1) : null,
+    sample_count: temps.length,
+  }));
+
+  res.json(averages);
 });
 
 // Auth endpoints
