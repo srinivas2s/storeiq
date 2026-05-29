@@ -87,29 +87,28 @@ export default function ShelvesPage() {
             </div>
 
             <div className="space-y-4 z-10 relative">
-              <div>
-                <div className="flex justify-between text-xs font-medium text-white/60 mb-2">
-                  <span>Capacity</span>
-                  <span>{shelf.stockLevel}%</span>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-3 bg-white/5 rounded-xl border border-white/10">
+                  <div className="text-xs text-white/40 mb-1">Temperature</div>
+                  <div className="text-lg font-bold">{shelf.temperature}°C</div>
                 </div>
-                <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
-                  <motion.div 
-                    initial={{ width: 0 }}
-                    animate={{ width: `${shelf.stockLevel}%` }}
-                    className={`h-full rounded-full ${
-                      shelf.status === 'active' ? 'bg-green-500' :
-                      shelf.status === 'warning' ? 'bg-yellow-500' : 'bg-red-500'
-                    }`}
-                  />
+                <div className="p-3 bg-white/5 rounded-xl border border-white/10">
+                  <div className="text-xs text-white/40 mb-1">Humidity</div>
+                  <div className="text-lg font-bold">{shelf.humidity}%</div>
                 </div>
               </div>
 
               <div className="flex justify-between items-center pt-2 border-t border-white/10">
-                <div className="flex items-center gap-1.5 text-xs text-white/40">
-                  <Activity className="w-3 h-3" /> {shelf.lastPing}
+                <div className="flex items-center gap-2">
+                  <span className={`text-xs font-bold px-2 py-0.5 rounded-sm ${shelf.water_leak ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'}`}>
+                    {shelf.water_leak ? 'Water Detected' : 'No Water'}
+                  </span>
+                  <span className={`text-xs font-bold px-2 py-0.5 rounded-sm ${shelf.flame_alert ? 'bg-red-500/20 text-red-400 animate-pulse' : 'bg-green-500/20 text-green-400'}`}>
+                    {shelf.flame_alert ? 'FIRE ALERT' : 'No Flame'}
+                  </span>
                 </div>
-                <div className="text-xs font-medium text-white/40 flex items-center gap-1">
-                  <Zap className="w-3 h-3" /> 3.3V
+                <div className="text-[10px] text-white/40 flex items-center gap-1">
+                  <Activity className="w-3 h-3" /> {new Date(shelf.last_ping).toLocaleTimeString()}
                 </div>
               </div>
             </div>

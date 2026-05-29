@@ -65,8 +65,7 @@ export default function DashboardOverview() {
                   <Icon className="w-5 h-5 text-white/80" />
                 </div>
                 <div className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full ${stat.positive ? 'text-green-400 bg-green-400/10' : 'text-red-400 bg-red-400/10'}`}>
-                  {stat.trend.startsWith('+') ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
-                  {stat.trend}
+                  {stat.positive ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
                 </div>
               </div>
               <div className="text-2xl font-bold tracking-tight mb-1">{stat.value}</div>
@@ -127,7 +126,9 @@ export default function DashboardOverview() {
                 <div>
                   <div className="text-sm font-medium">{feed.action}</div>
                   <div className="text-xs text-white/60 mt-0.5">{feed.detail}</div>
-                  <div className="text-[10px] text-white/40 mt-1 uppercase tracking-wider">{feed.time} {feed.user && `• ${feed.user}`}</div>
+                  <div className="text-[10px] text-white/40 mt-1 uppercase tracking-wider">
+                    {new Date(feed.created_at).toLocaleString()} {feed.user_email && `• ${feed.user_email}`}
+                  </div>
                 </div>
               </div>
             ))}
