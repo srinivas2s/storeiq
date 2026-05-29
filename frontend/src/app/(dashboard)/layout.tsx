@@ -34,7 +34,7 @@ export default function DashboardLayout({
       {/* Sidebar */}
       <aside className="w-64 border-r border-white/10 flex flex-col h-screen sticky top-0 bg-black z-20">
         <div className="h-16 flex items-center px-6 border-b border-white/10">
-          <Link href="/" className="font-bold text-xl tracking-tight">{"StoreIQ."}</Link>
+          <Link href="/" className="font-bold text-xl tracking-tight">{"StoreIQ"}</Link>
         </div>
         
         <div className="flex-1 py-6 px-4 space-y-1 overflow-y-auto">
