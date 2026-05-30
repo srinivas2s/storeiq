@@ -51,7 +51,7 @@ export default function ShelvesPage() {
             <span className="w-3 h-3 rounded-full bg-yellow-500 shadow-[0_0_10px_rgba(234,179,8,0.5)]"></span> {"Expiring — Shift ASAP"}
           </div>
           <div className="flex items-center gap-2 text-sm text-white/60">
-            <span className="w-3 h-3 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]"></span> {"Empty — Do Not Pick"}
+            <span className="w-3 h-3 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]"></span> {"Do Not Pick"}
           </div>
         </div>
       </div>

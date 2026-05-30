@@ -39,7 +39,7 @@ function AddItemModal({ onClose }: { onClose: () => void }) {
         className="bg-zinc-900 border border-white/10 rounded-2xl w-full max-w-md p-6 shadow-2xl"
       >
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-lg font-bold">Add New Item</h2>
+          <h2 className="text-lg font-bold">{"Add New Item"}</h2>
           <button onClick={onClose} className="text-white/40 hover:text-white transition-colors">
             <X className="w-5 h-5" />
           </button>
@@ -48,12 +48,12 @@ function AddItemModal({ onClose }: { onClose: () => void }) {
         {success ? (
           <div className="text-center py-8">
             <div className="text-green-400 text-4xl mb-3">✓</div>
-            <p className="text-white/60 text-sm">Item added successfully!</p>
+            <p className="text-white/60 text-sm">{"Item added successfully!"}</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs text-white/60 mb-1.5">Shelf / Item ID</label>
+              <label className="block text-xs text-white/60 mb-1.5">{"Shelf / Item ID"}</label>
               <input
                 type="text"
                 required
@@ -64,15 +64,15 @@ function AddItemModal({ onClose }: { onClose: () => void }) {
               />
             </div>
             <div>
-              <label className="block text-xs text-white/60 mb-1.5">Initial Status</label>
+              <label className="block text-xs text-white/60 mb-1.5">{"Initial Status"}</label>
               <select
                 value={form.status}
                 onChange={e => setForm(f => ({ ...f, status: e.target.value }))}
                 className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-white/30"
               >
-                <option value="ACTIVE">ACTIVE</option>
-                <option value="EXPIRING">EXPIRING</option>
-                <option value="EMPTY">EMPTY</option>
+                <option value="ACTIVE">{"ACTIVE"}</option>
+                <option value="EXPIRING">{"EXPIRING"}</option>
+                <option value="EMPTY">{"EMPTY"}</option>
               </select>
             </div>
             <div className="flex gap-3 pt-2">
@@ -81,7 +81,7 @@ function AddItemModal({ onClose }: { onClose: () => void }) {
                 onClick={onClose}
                 className="flex-1 px-4 py-2.5 bg-white/5 border border-white/10 rounded-lg text-sm hover:bg-white/10 transition-colors"
               >
-                Cancel
+                {"Cancel"}
               </button>
               <button
                 type="submit"
@@ -107,61 +107,74 @@ function QRModal({ item, onClose }: { item: any; onClose: () => void }) {
     const printQrUrl = generateQRDataURL(printText, true);
     const printWindow = window.open("", "_blank");
     if (!printWindow) return;
-    
-    printWindow.document.write(`
-      <html>
-        <head>
-          <title>${item.id} — QR Code</title>
-          <style>
-            body {
-              display: flex;
-              flex-direction: column;
-              align-items: center;
-              justify-content: center;
-              min-height: 100vh;
-              font-family: monospace;
-              background-color: #ffffff !important;
-              color: #000000 !important;
-              margin: 0;
-              padding: 20px;
-              text-align: center;
-            }
-            .container {
-              border: 2px dashed #000000;
-              padding: 30px;
-              border-radius: 12px;
-              background-color: #ffffff;
-              display: inline-block;
-            }
-            h2 {
-              margin: 0 0 15px 0;
-              font-size: 20px;
-              letter-spacing: 1px;
-            }
-            img {
-              width: 200px;
-              height: 200px;
-              display: block;
-              margin: 0 auto 15px auto;
-            }
-            p {
-              margin: 5px 0 0 0;
-              font-size: 13px;
-              font-weight: bold;
-              color: #000000;
-            }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <h2>${item.id} — QR Code</h2>
-            <img src="${printQrUrl}" onload="window.print();window.close();" />
-            <p>Status: ${item.status} | Temp: ${item.temperature}°C | Humidity: ${item.humidity}%</p>
-          </div>
-        </body>
-      </html>
-    `);
-    printWindow.document.close();
+
+    const doc = printWindow.document;
+    doc.open();
+    doc.write("<!DOCTYPE html><html><head><meta charset='utf-8'></head><body></body></html>");
+    doc.close();
+
+    const style = doc.createElement("style");
+    style.textContent = `
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        font-family: monospace;
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        margin: 0;
+        padding: 20px;
+        text-align: center;
+      }
+      .container {
+        border: 2px dashed #000000;
+        padding: 30px;
+        border-radius: 12px;
+        background-color: #ffffff;
+        display: inline-block;
+      }
+      h2 {
+        margin: 0 0 15px 0;
+        font-size: 20px;
+        letter-spacing: 1px;
+      }
+      img {
+        width: 200px;
+        height: 200px;
+        display: block;
+        margin: 0 auto 15px auto;
+      }
+      p {
+        margin: 5px 0 0 0;
+        font-size: 13px;
+        font-weight: bold;
+        color: #000000;
+      }
+    `;
+    doc.head.appendChild(style);
+
+    const container = doc.createElement("div");
+    container.className = "container";
+
+    const h2 = doc.createElement("h2");
+    h2.textContent = `${item.id} — QR Code`;
+    container.appendChild(h2);
+
+    const img = doc.createElement("img");
+    img.src = printQrUrl;
+    img.onload = () => {
+      printWindow.print();
+      printWindow.close();
+    };
+    container.appendChild(img);
+
+    const p = doc.createElement("p");
+    p.textContent = `Status: ${item.status} | Temp: ${item.temperature}°C | Humidity: ${item.humidity}%`;
+    container.appendChild(p);
+
+    doc.body.appendChild(container);
   };
 
   return (
@@ -173,7 +186,7 @@ function QRModal({ item, onClose }: { item: any; onClose: () => void }) {
         className="bg-zinc-900 border border-white/10 rounded-2xl w-full max-w-sm p-6 shadow-2xl"
       >
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-lg font-bold">QR Code — {item.id}</h2>
+          <h2 className="text-lg font-bold">{"QR Code — "}{item.id}</h2>
           <button onClick={onClose} className="text-white/40 hover:text-white transition-colors">
             <X className="w-5 h-5" />
           </button>
@@ -184,7 +197,7 @@ function QRModal({ item, onClose }: { item: any; onClose: () => void }) {
           </div>
           <div className="text-center text-xs text-white/50 space-y-1">
             <p className="font-mono font-bold text-white">{item.id}</p>
-            <p>Status: {item.status} | {item.temperature}°C / {item.humidity}%</p>
+            <p>{"Status: "}{item.status} | {item.temperature}°C / {item.humidity}%</p>
           </div>
           <button
             onClick={handlePrint}
@@ -211,7 +224,7 @@ function MoreOptionsDropdown({ item, onClose }: { item: any; onClose: () => void
         onClick={() => { alert(`Edit ${item.id} — connect to backend to implement!`); onClose(); }}
         className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-white/70 hover:text-white hover:bg-white/5 transition-colors"
       >
-        Edit Details
+        {"Edit Details"}
       </button>
       <button
         onClick={() => { if(confirm(`Delete ${item.id}?`)) onClose(); }}
@@ -236,8 +249,7 @@ export default function InventoryPage() {
 
   const fetchInventory = async () => {
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-      const res = await fetch(`${apiUrl}/api/shelves`);
+      const res = await fetch("/api/shelves");
       const data = await res.json();
       setInventory(data);
     } catch (error) {
@@ -300,8 +312,8 @@ export default function InventoryPage() {
       <div className="space-y-6 flex flex-col h-full">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-2">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Inventory Management</h1>
-            <p className="text-white/60 text-sm mt-1">Manage stock, assign shelves, and generate QR codes.</p>
+            <h1 className="text-3xl font-bold tracking-tight">{"Inventory Management"}</h1>
+            <p className="text-white/60 text-sm mt-1">{"Manage stock, assign shelves, and generate QR codes."}</p>
           </div>
           <div className="flex gap-3">
             {/* Export CSV */}
@@ -371,23 +383,23 @@ export default function InventoryPage() {
             <table className="w-full text-left text-sm whitespace-nowrap">
               <thead className="bg-white/5 sticky top-0 z-10">
                 <tr>
-                  <th className="px-6 py-4 font-medium text-white/60">Shelf ID</th>
-                  <th className="px-6 py-4 font-medium text-white/60">Status</th>
-                  <th className="px-6 py-4 font-medium text-white/60">Temp & Humidity</th>
-                  <th className="px-6 py-4 font-medium text-white/60">Water Leak</th>
-                  <th className="px-6 py-4 font-medium text-white/60">Flame Alert</th>
-                  <th className="px-6 py-4 font-medium text-white/60">Last Ping</th>
-                  <th className="px-6 py-4 font-medium text-white/60 text-right">Actions</th>
+                  <th className="px-6 py-4 font-medium text-white/60">{"Shelf ID"}</th>
+                  <th className="px-6 py-4 font-medium text-white/60">{"Status"}</th>
+                  <th className="px-6 py-4 font-medium text-white/60">{"Temp & Humidity"}</th>
+                  <th className="px-6 py-4 font-medium text-white/60">{"Water Leak"}</th>
+                  <th className="px-6 py-4 font-medium text-white/60">{"Flame Alert"}</th>
+                  <th className="px-6 py-4 font-medium text-white/60">{"Last Ping"}</th>
+                  <th className="px-6 py-4 font-medium text-white/60 text-right">{"Actions"}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
                 {loading && inventory.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-6 py-8 text-center text-white/40">Loading data...</td>
+                    <td colSpan={7} className="px-6 py-8 text-center text-white/40">{"Loading data..."}</td>
                   </tr>
                 ) : filteredInventory.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-6 py-8 text-center text-white/40">No results found.</td>
+                    <td colSpan={7} className="px-6 py-8 text-center text-white/40">{"No results found."}</td>
                   </tr>
                 ) : filteredInventory.map((item, i) => (
                   <motion.tr
@@ -403,11 +415,11 @@ export default function InventoryPage() {
                         item.status === 'ACTIVE'   ? 'bg-green-500/10 text-green-400' :
                         item.status === 'EXPIRING' ? 'bg-yellow-500/10 text-yellow-400' :
                         item.status === 'EMPTY'    ? 'bg-red-500/10 text-red-400' :
-                        'bg-red-500/10 text-red-400'
+                        'bg-zinc-500/10 text-zinc-400'
                       }`}>
                         {item.status === 'ACTIVE'   ? '🟢 Active — Pick Now' :
                          item.status === 'EXPIRING' ? '🟡 Expiring — Shift ASAP' :
-                         item.status === 'EMPTY'    ? '🔴 Empty — Do Not Pick' :
+                         item.status === 'EMPTY'    ? '🔴 Do Not Pick' :
                          item.status || 'UNKNOWN'}
                       </span>
                     </td>
@@ -454,10 +466,10 @@ export default function InventoryPage() {
 
           {/* Footer */}
           <div className="p-4 border-t border-white/10 flex items-center justify-between text-sm text-white/60">
-            <div>Showing {filteredInventory.length} of {inventory.length} items</div>
+            <div>{"Showing "}{filteredInventory.length}{" of "}{inventory.length}{" items"}</div>
             {filterStatus !== "ALL" && (
               <button onClick={() => setFilterStatus("ALL")} className="text-xs text-white/40 hover:text-white transition-colors">
-                Clear filter ×
+                {"Clear filter ×"}
               </button>
             )}
           </div>

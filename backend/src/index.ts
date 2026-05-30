@@ -41,12 +41,14 @@ if (process.env.MQTT_BROKER_URL) {
     if (topic !== 'inventory/system') return;
 
     try {
-      const data = JSON.parse(payload.toString());
+      const parsed = JSON.parse(payload.toString());
+      if (!parsed || typeof parsed !== 'object') return;
+      const data = new Map<string, any>(Object.entries(parsed));
       // Expected format:
       // { temp_s1: 24.5, hum_s1: 50, temp_s2: 25, hum_s2: 55, water_s1: 0, water_s2: 0, flame: 0, shelf1: 'ACTIVE', shelf2: 'ACTIVE' }
 
       if (!supabase) {
-        console.log('Received MQTT payload (Supabase not configured):', data);
+        console.log('Received MQTT payload (Supabase not configured):', parsed);
         return;
       }
 
@@ -54,9 +56,9 @@ if (process.env.MQTT_BROKER_URL) {
       // The ESP32 sends keys like temp_s1, hum_s1, temp_s2, hum_s2, etc.
       // We scan for all shelf indices (1, 2, 3...) present in the payload.
       const shelfIndices: number[] = [];
-      for (const key of Object.keys(data)) {
+      for (const key of data.keys()) {
         const match = key.match(/^temp_s(\d+)$/);
-        if (match) shelfIndices.push(parseInt(match[1], 10));
+        if (match) shelfIndices.push(parseInt(match[1]!, 10));
       }
       shelfIndices.sort((a, b) => a - b);
 
@@ -67,11 +69,11 @@ if (process.env.MQTT_BROKER_URL) {
 
       for (const idx of shelfIndices) {
         const shelfId = `Shelf ${idx}`;
-        const temperature = data[`temp_s${idx}`] ?? null;
-        const humidity    = data[`hum_s${idx}`]  ?? null;
-        const waterLeak   = data[`water_s${idx}`] === 1;
-        const flameAlert  = data.flame === 1;
-        const status      = data[`shelf${idx}`]  ?? 'UNKNOWN';
+        const temperature = data.get(`temp_s${idx}`) ?? null;
+        const humidity    = data.get(`hum_s${idx}`)  ?? null;
+        const waterLeak   = data.get(`water_s${idx}`) === 1;
+        const flameAlert  = data.get('flame') === 1;
+        const status      = data.get(`shelf${idx}`)  ?? 'UNKNOWN';
 
         await supabase.from('shelves').upsert({
           id: shelfId,
@@ -92,14 +94,14 @@ if (process.env.MQTT_BROKER_URL) {
       }
 
       // Log critical alerts to Activity Feed
-      if (data.flame === 1) {
+      if (data.get('flame') === 1) {
         await supabase.from('activity_feed').insert({
           action: 'FIRE ALERT',
           detail: 'Flame detected by system sensor!',
           type: 'alert',
         });
       }
-      if (data.water_s1 === 1) {
+      if (data.get('water_s1') === 1) {
         await supabase.from('activity_feed').insert({
           action: 'WATER ALERT',
           detail: `Water leak detected near Shelf ${shelfIndices[0]}`,
@@ -108,7 +110,7 @@ if (process.env.MQTT_BROKER_URL) {
       }
       // ── Dynamic water alerts for all shelves ────────────────────────────────
       for (const idx of shelfIndices) {
-        if (data[`water_s${idx}`] === 1) {
+        if (data.get(`water_s${idx}`) === 1) {
           await supabase.from('activity_feed').insert({
             action: 'WATER ALERT',
             detail: `Water leak detected near Shelf ${idx}`,
@@ -195,14 +197,19 @@ app.get('/api/sensor-logs/averages', async (req: Request, res: Response): Promis
   if (error) return res.status(500).json({ error: error.message });
 
   // Group and compute averages in JS
-  const grouped: Record<string, { temps: number[], hums: number[] }> = {};
+  const grouped = new Map<string, { temps: number[]; hums: number[] }>();
   for (const row of data || []) {
-    if (!grouped[row.shelf_id]) grouped[row.shelf_id] = { temps: [], hums: [] };
-    if (row.temperature != null) grouped[row.shelf_id].temps.push(Number(row.temperature));
-    if (row.humidity != null) grouped[row.shelf_id].hums.push(Number(row.humidity));
+    if (!row.shelf_id) continue;
+    let entry = grouped.get(row.shelf_id);
+    if (!entry) {
+      entry = { temps: [], hums: [] };
+      grouped.set(row.shelf_id, entry);
+    }
+    if (row.temperature != null) entry.temps.push(Number(row.temperature));
+    if (row.humidity != null) entry.hums.push(Number(row.humidity));
   }
 
-  const averages = Object.entries(grouped).map(([shelf_id, { temps, hums }]) => ({
+  const averages = Array.from(grouped.entries()).map(([shelf_id, { temps, hums }]) => ({
     shelf_id,
     avg_temperature: temps.length ? +(temps.reduce((a, b) => a + b, 0) / temps.length).toFixed(1) : null,
     avg_humidity: hums.length ? +(hums.reduce((a, b) => a + b, 0) / hums.length).toFixed(1) : null,
