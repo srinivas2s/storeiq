@@ -4,12 +4,13 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { LayoutDashboard, Box, Server, QrCode, LineChart, Bell, Settings, LogOut } from "lucide-react";
+import { LayoutDashboard, Box, Server, QrCode, LineChart, Bell, Settings, LogOut, PackageSearch } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const sidebarLinks = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/inventory", label: "Inventory", icon: Box },
+  { href: "/stock-data", label: "Stock Data", icon: PackageSearch },
   { href: "/shelves", label: "Shelf Monitor", icon: Server },
   { href: "/qr-scanner", label: "QR Scanner", icon: QrCode },
   { href: "/analytics", label: "Analytics", icon: LineChart },

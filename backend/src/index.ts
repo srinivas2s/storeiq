@@ -219,6 +219,115 @@ app.get('/api/sensor-logs/averages', async (req: Request, res: Response): Promis
   res.json(averages);
 });
 
+// ─── Stock Items Endpoints ────────────────────────────────────────────────────
+
+// GET all stock items (with shelf join)
+app.get('/api/stock', async (req: Request, res: Response): Promise<any> => {
+  if (!supabase) return res.status(500).json({ error: 'Supabase not configured' });
+  const { data, error } = await supabase
+    .from('stock_items')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) return res.status(500).json({ error: error.message });
+  res.json(data || []);
+});
+
+// POST create new stock item
+app.post('/api/stock', async (req: Request, res: Response): Promise<any> => {
+  if (!supabase) return res.status(500).json({ error: 'Supabase not configured' });
+
+  const {
+    name, sku, category, shelf_id, quantity, unit,
+    batch_number, manufacture_date, expiry_date, supplier, notes, status,
+  } = req.body;
+
+  if (!name || !shelf_id) {
+    return res.status(400).json({ error: 'name and shelf_id are required' });
+  }
+
+  const { data, error } = await supabase
+    .from('stock_items')
+    .insert({
+      name, sku, category, shelf_id,
+      quantity: quantity ?? 0,
+      unit: unit ?? 'units',
+      batch_number, manufacture_date, expiry_date,
+      supplier, notes,
+      status: status ?? 'ACTIVE',
+      updated_at: new Date().toISOString(),
+    })
+    .select()
+    .single();
+
+  if (error) return res.status(500).json({ error: error.message });
+
+  await supabase.from('activity_feed').insert({
+    action: 'Stock Added',
+    detail: `${name} (${quantity ?? 0} ${unit ?? 'units'}) added to ${shelf_id}`,
+    type: 'add',
+  });
+
+  res.status(201).json(data);
+});
+
+// PUT update stock item
+app.put('/api/stock/:id', async (req: Request, res: Response): Promise<any> => {
+  if (!supabase) return res.status(500).json({ error: 'Supabase not configured' });
+  const { id } = req.params;
+
+  const {
+    name, sku, category, shelf_id, quantity, unit,
+    batch_number, manufacture_date, expiry_date, supplier, notes, status,
+  } = req.body;
+
+  const { data, error } = await supabase
+    .from('stock_items')
+    .update({
+      name, sku, category, shelf_id, quantity, unit,
+      batch_number, manufacture_date, expiry_date, supplier, notes, status,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (error) return res.status(500).json({ error: error.message });
+
+  await supabase.from('activity_feed').insert({
+    action: 'Stock Updated',
+    detail: `${name ?? 'Item'} on ${shelf_id ?? 'shelf'} updated`,
+    type: 'info',
+  });
+
+  res.json(data);
+});
+
+// DELETE stock item
+app.delete('/api/stock/:id', async (req: Request, res: Response): Promise<any> => {
+  if (!supabase) return res.status(500).json({ error: 'Supabase not configured' });
+  const { id } = req.params;
+
+  // Fetch item for activity log before deleting
+  const { data: item } = await supabase
+    .from('stock_items')
+    .select('name, shelf_id')
+    .eq('id', id)
+    .single();
+
+  const { error } = await supabase.from('stock_items').delete().eq('id', id);
+  if (error) return res.status(500).json({ error: error.message });
+
+  if (item) {
+    await supabase.from('activity_feed').insert({
+      action: 'Stock Removed',
+      detail: `${item.name} removed from ${item.shelf_id}`,
+      type: 'remove',
+    });
+  }
+
+  res.json({ success: true });
+});
+
 // Auth endpoints
 app.post('/api/auth/login', (req: Request, res: Response) => {
   const { email, password } = req.body;

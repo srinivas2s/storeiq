@@ -50,3 +50,31 @@ CREATE POLICY "Authenticated read activity"
 CREATE POLICY "Service insert activity"
   ON activity_feed FOR INSERT
   TO service_role WITH CHECK (true);
+
+-- ── Stock Items ────────────────────────────────────────────────────────────────
+-- Stores detailed stock/product records assigned to a specific shelf
+CREATE TABLE stock_items (
+  id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  name             TEXT NOT NULL,
+  sku              TEXT,
+  category         TEXT,
+  shelf_id         TEXT NOT NULL REFERENCES shelves(id),
+  quantity         INTEGER NOT NULL DEFAULT 0,
+  unit             TEXT NOT NULL DEFAULT 'units',
+  batch_number     TEXT,
+  manufacture_date DATE,
+  expiry_date      DATE,
+  supplier         TEXT,
+  notes            TEXT,
+  status           TEXT NOT NULL DEFAULT 'ACTIVE'  -- 'ACTIVE' | 'EXPIRING' | 'EMPTY'
+);
+
+-- Enable Row Level Security
+ALTER TABLE stock_items ENABLE ROW LEVEL SECURITY;
+
+-- Allow service role full access (backend operations)
+CREATE POLICY "Service role full access on stock_items"
+  ON stock_items FOR ALL
+  TO service_role USING (true) WITH CHECK (true);
